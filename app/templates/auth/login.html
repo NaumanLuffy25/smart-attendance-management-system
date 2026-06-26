@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Login | Smart Attendance{% endblock %}
+{% block content %}
+<section class="auth-panel">
+  <div class="auth-copy">
+    <span class="eyebrow">Attendance Intelligence</span>
+    <h1>Secure face-based attendance for modern teams and classrooms.</h1>
+    <p>Sign in to manage users, verify live attendance, review trends, and export audit-ready reports.</p>
+  </div>
+  <form class="login-card" method="post">
+    <h2>Welcome Back</h2>
+    <label>Email
+      <input type="email" name="email" required autocomplete="email" value="admin@example.com">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password" value="ChangeMe123!">
+    </label>
+    <button class="primary-btn" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

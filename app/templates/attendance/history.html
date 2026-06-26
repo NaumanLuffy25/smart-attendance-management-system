@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Attendance History | Smart Attendance{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <span class="eyebrow">Audit Trail</span>
+    <h1>Attendance History</h1>
+  </div>
+  {% if current_user.role in ["admin", "teacher"] %}
+  <div class="button-row">
+    <a class="secondary-btn" href="{{ url_for('reports.download', fmt='csv') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">CSV</a>
+    <a class="secondary-btn" href="{{ url_for('reports.download', fmt='pdf') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">PDF</a>
+  </div>
+  {% endif %}
+</header>
+
+<form class="toolbar" method="get">
+  <input type="search" name="q" placeholder="Name or ID" value="{{ request.args.get('q', '') }}">
+  <select name="department">
+    <option value="">All departments</option>
+    {% for dept in departments %}
+    <option value="{{ dept }}" {% if request.args.get('department') == dept %}selected{% endif %}>{{ dept }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="start" value="{{ request.args.get('start', '') }}">
+  <input type="date" name="end" value="{{ request.args.get('end', '') }}">
+  <button type="submit">Filter</button>
+</form>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>ID</th><th>Department</th><th>Date</th><th>Time</th><th>Status</th><th>Confidence</th><th>Liveness</th></tr></thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td>{{ record.user.name }}</td>
+          <td>{{ record.user.identifier }}</td>
+          <td>{{ record.user.department }}</td>
+          <td>{{ record.date }}</td>
+          <td>{{ record.marked_at.strftime("%H:%M:%S") }}</td>
+          <td><span class="badge success">{{ record.status }}</span></td>
+          <td>{{ "%.1f"|format(record.confidence * 100) }}%</td>
+          <td>{{ "%.1f"|format(record.liveness_score * 100) }}%</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No records match the current filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

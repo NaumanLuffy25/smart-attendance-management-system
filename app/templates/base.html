@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Smart Attendance{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  </head>
+  <body>
+    <div class="app-shell">
+      {% if current_user %}
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">SA</span>
+          <div>
+            <strong>Smart Attendance</strong>
+            <small>{{ current_user.role|title }}</small>
+          </div>
+        </div>
+        <nav>
+          <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+          {% if current_user.role in ["admin", "teacher"] %}
+          <a href="{{ url_for('attendance.mark_page') }}">Mark Attendance</a>
+          {% endif %}
+          <a href="{{ url_for('attendance.history') }}">History</a>
+          {% if current_user.role == "admin" %}
+          <a href="{{ url_for('admin.users') }}">Users</a>
+          {% endif %}
+        </nav>
+        <div class="sidebar-footer">
+          <span>{{ current_user.name }}</span>
+          <a href="{{ url_for('auth.logout') }}">Sign out</a>
+        </div>
+      </aside>
+      {% endif %}
+      <main class="main-content {% if not current_user %}auth-main{% endif %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

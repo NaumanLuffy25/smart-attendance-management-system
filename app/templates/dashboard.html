@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Smart Attendance{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <span class="eyebrow">Today</span>
+    <h1>Attendance Dashboard</h1>
+  </div>
+  {% if current_user.role in ["admin", "teacher"] %}
+  <a class="primary-btn" href="{{ url_for('attendance.mark_page') }}">Open Camera</a>
+  {% endif %}
+</header>
+
+<section class="metric-grid">
+  <article class="metric"><span>Total</span><strong>{{ metrics.total_users }}</strong><small>active students/employees</small></article>
+  <article class="metric"><span>Present</span><strong>{{ metrics.present }}</strong><small>marked today</small></article>
+  <article class="metric"><span>Absent</span><strong>{{ metrics.absent }}</strong><small>not yet marked</small></article>
+  <article class="metric accent"><span>Attendance</span><strong>{{ metrics.percentage }}%</strong><small>today's percentage</small></article>
+</section>
+
+<section class="content-grid">
+  <div class="panel wide">
+    <div class="panel-title">
+      <h2>14-Day Trend</h2>
+      <span>Present count</span>
+    </div>
+    <canvas class="chart" id="trendChart" data-labels='{{ trends["labels"]|tojson }}' data-values='{{ trends["values"]|tojson }}'></canvas>
+  </div>
+  <div class="panel">
+    <div class="panel-title">
+      <h2>Low Attendance</h2>
+      <span>Current month</span>
+    </div>
+    <div class="list">
+      {% for item in low_users %}
+      <div class="list-row">
+        <div><strong>{{ item.user.name }}</strong><small>{{ item.user.identifier }} - {{ item.user.department }}</small></div>
+        <span class="badge warning">{{ item.percentage }}%</span>
+      </div>
+      {% else %}
+      <p class="muted">No low-attendance notifications right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-title">
+    <h2>Recent Marks</h2>
+    <a href="{{ url_for('attendance.history') }}">View all</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>ID</th><th>Department</th><th>Date</th><th>Time</th><th>Confidence</th></tr></thead>
+      <tbody>
+        {% for record in recent %}
+        <tr>
+          <td>{{ record.user.name }}</td>
+          <td>{{ record.user.identifier }}</td>
+          <td>{{ record.user.department }}</td>
+          <td>{{ record.date }}</td>
+          <td>{{ record.marked_at.strftime("%H:%M") }}</td>
+          <td>{{ "%.1f"|format(record.confidence * 100) }}%</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No attendance has been marked yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.SA && window.SA.drawTrendChart();</script>
+{% endblock %}

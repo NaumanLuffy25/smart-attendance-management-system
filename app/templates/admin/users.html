@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Users | Smart Attendance{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <span class="eyebrow">Admin Panel</span>
+    <h1>User Management</h1>
+  </div>
+  <a class="primary-btn" href="{{ url_for('admin.new_user') }}">Add User</a>
+</header>
+
+<form class="toolbar" method="get">
+  <input type="search" name="q" placeholder="Search name, ID, email, department" value="{{ query }}">
+  <button type="submit">Search</button>
+</form>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>ID</th><th>Department</th><th>Role</th><th>Email</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.name }}</td>
+          <td>{{ user.identifier }}</td>
+          <td>{{ user.department }}</td>
+          <td><span class="badge">{{ user.role }}</span></td>
+          <td>{{ user.email }}</td>
+          <td>{{ "Active" if user.is_active else "Inactive" }}</td>
+          <td class="actions">
+            <a href="{{ url_for('admin.edit_user', user_id=user.id) }}">Edit</a>
+            {% if user.id != current_user.id %}
+            <form method="post" action="{{ url_for('admin.delete_user', user_id=user.id) }}" onsubmit="return confirm('Delete this user?')">
+              <button class="link-danger" type="submit">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

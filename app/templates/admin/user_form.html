@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if user else "Add" }} User | Smart Attendance{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <span class="eyebrow">Admin Panel</span>
+    <h1>{{ "Edit" if user else "Add" }} User</h1>
+  </div>
+  <a class="secondary-btn" href="{{ url_for('admin.users') }}">Back</a>
+</header>
+
+<form class="form-grid panel" method="post" enctype="multipart/form-data" data-face-registration>
+  <label>Name
+    <input name="name" required value="{{ user.name if user else '' }}">
+  </label>
+  <label>ID
+    <input name="identifier" required value="{{ user.identifier if user else '' }}">
+  </label>
+  <label>Department/Class
+    <input name="department" required value="{{ user.department if user else '' }}">
+  </label>
+  <label>Role
+    <select name="role">
+      {% for role in roles %}
+      <option value="{{ role }}" {% if user and user.role == role %}selected{% endif %}>{{ role|title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Email
+    <input type="email" name="email" required value="{{ user.email if user else '' }}">
+  </label>
+  <label>Password
+    <input type="password" name="password" {% if not user %}required{% endif %} placeholder="{{ 'Leave blank to keep current password' if user else '' }}">
+  </label>
+  <label class="full">Photo
+    <input type="file" name="photo" accept="image/*" {% if not user %}required{% endif %}>
+  </label>
+  <input type="hidden" name="face_signature" value="{{ user.face_signature if user and user.face_signature else '' }}">
+  <label class="check-row">
+    <input type="checkbox" name="is_active" {% if not user or user.is_active %}checked{% endif %}>
+    Active user
+  </label>
+  <div class="capture-preview full">
+    <canvas width="160" height="160" data-photo-preview></canvas>
+    <p class="muted">The uploaded photo is converted into a compact face signature for matching.</p>
+  </div>
+  <div class="form-actions full">
+    <button class="primary-btn" type="submit">Save User</button>
+  </div>
+</form>
+{% endblock %}
